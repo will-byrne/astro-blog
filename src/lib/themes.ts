@@ -2,7 +2,9 @@
  * The themes in the picker. Most of the year it offers the four Catppuccin flavours; in pride mode they make way for
  * pride flags, starting on Rainbow. Pride mode is on all through June (Pride Month). The rest of the year it is an
  * easter egg: pressing the rainbow in the footer, or p, turns it on and off again, and it stays as it was left
- * between visits. The colours are in src/styles/global.css.
+ * between visits. In December the picker leads with two Christmas themes, Holly (dark) and Snow (light), starting on
+ * Holly, with the flavours still there below them for anyone who would rather not. Pride mode, when it is on, wins.
+ * The colours are in src/styles/global.css.
  *
  * Each swatch shows the theme's base with its icon in the accent colour; a flag's swatch shows the flag instead,
  * from the --flag-<id> stops in global.css.
@@ -10,7 +12,7 @@
 export interface Theme {
   id: string;
   label: string;
-  icon: 'sun' | 'sunset' | 'moon' | 'moon-star' | 'heart';
+  icon: 'sun' | 'sunset' | 'moon' | 'moon-star' | 'heart' | 'tree' | 'snowflake';
   /** The page background, also used for the browser's theme-color */
   base: string;
   /** The swatch icon's colour */
@@ -35,12 +37,23 @@ export const PRIDE_THEMES: Theme[] = [
   { id: 'pan', label: 'Pan', icon: 'heart', base: '#1f1a2e', ink: '#1f1a2e', flag: true },
 ];
 
+export const CHRISTMAS_THEMES: Theme[] = [
+  { id: 'holly', label: 'Holly', icon: 'tree', base: '#16241d', ink: '#7fd88f' },
+  { id: 'snow', label: 'Snow', icon: 'snowflake', base: '#f7f9fb', ink: '#b3122b' },
+];
+
 export const DEFAULT_THEME = 'macchiato';
 /** The first pride flag, in June or when pride mode is turned on */
 export const PRIDE_DEFAULT_THEME = 'rainbow';
+/** The first Christmas theme, in December */
+export const CHRISTMAS_DEFAULT_THEME = 'holly';
 
-/** Pride themes are saved apart from the usual choice, so leaving pride mode brings back whatever was picked before */
+/**
+ * Pride and Christmas choices are saved apart from the usual one, so leaving pride mode, or January, brings back
+ * whatever was picked before
+ */
 export const STORAGE_KEY = 'theme';
 export const PRIDE_STORAGE_KEY = 'pride-theme';
+export const CHRISTMAS_STORAGE_KEY = 'christmas-theme';
 /** 'on' while pride mode is turned on outside June */
 export const PRIDE_MODE_KEY = 'pride-mode';

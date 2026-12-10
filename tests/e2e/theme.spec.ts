@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { JUNE, NOVEMBER, PRIDE_THEMES, rgb, YEAR_THEMES, useTheme } from './helpers';
+import { CHRISTMAS_THEMES, DECEMBER, JUNE, NOVEMBER, PRIDE_THEMES, rgb, YEAR_THEMES, useTheme } from './helpers';
 
 test.describe('theme picker', () => {
   for (const [season, themes, date] of [
     ['most of the year', YEAR_THEMES, NOVEMBER],
     ['in June', PRIDE_THEMES, JUNE],
+    ['in December', [...CHRISTMAS_THEMES, ...YEAR_THEMES], DECEMBER],
   ] as const) {
     for (const theme of themes) {
       test(`${season}, switches to ${theme.id} and remembers it`, async ({ page }) => {
@@ -40,6 +41,30 @@ test.describe('theme picker', () => {
     await page.getByRole('button', { name: 'Change theme' }).click();
     await expect(page.locator('#theme-menu button:visible')).toHaveText(['Rainbow', 'Trans', 'Bi', 'Lesbian', 'Non-binary', 'Asexual', 'Pan']);
     await expect(page.locator('[data-theme-option="rainbow"]')).toBeFocused();
+  });
+
+  test('in December offers the Christmas themes, then the flavours, starting on Holly', async ({ page }) => {
+    await page.clock.setFixedTime(DECEMBER);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'holly');
+    await expect(page.locator('.page-box')).toHaveCSS('background-color', rgb('#16241d'));
+    await page.getByRole('button', { name: 'Change theme' }).click();
+    await expect(page.locator('#theme-menu button:visible')).toHaveText(['Holly', 'Snow', 'Latte', 'Frappé', 'Macchiato', 'Mocha']);
+    await expect(page.locator('[data-theme-option="holly"]')).toBeFocused();
+  });
+
+  test('a flavour chosen before December comes back in January', async ({ page }) => {
+    await useTheme(page, 'latte');
+    await page.clock.setFixedTime(DECEMBER);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'holly');
+    await page.getByRole('button', { name: 'Change theme' }).click();
+    await page.locator('[data-theme-option="snow"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'snow');
+
+    await page.clock.setFixedTime(new Date('2027-01-02T12:00:00Z'));
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'latte');
   });
 
   test('a flavour chosen before June comes back in July', async ({ page }) => {

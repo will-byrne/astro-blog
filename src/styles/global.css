@@ -1,6 +1,7 @@
 /*
   Catppuccin, in all four flavours, and the pride flags that replace them in June (Pan is also an easter egg the rest
-  of the year; see src/lib/themes.ts). Macchiato is the default; the theme picker sets data-theme on <html>.
+  of the year), and the Christmas themes offered in December; see src/lib/themes.ts. Macchiato is the default; the
+  theme picker sets data-theme on <html>.
 */
 :root,
 :root[data-theme='macchiato'] {
@@ -265,6 +266,54 @@
   color-scheme: dark;
 }
 
+/*
+  Christmas, offered in December. Holly is a dark pine green with berry red, gold and frost blue; Snow is the light
+  one, with the same accents made dark enough to read. Both have a candy-cane stripe across the top.
+*/
+:root[data-theme='holly'] {
+  --base: #16241d;
+  --mantle: #111d17;
+  --crust: #0c1611;
+  --surface0: #23362c;
+  --surface1: #33493d;
+  --surface2: #455d50;
+  --subtext1: #bfd0c4;
+  --text: #eef4ee;
+  --lavender: #b8c8ff;
+  --mauve: #ff8a8a;
+  --pink: #ffa8b8;
+  --peach: #ffab70;
+  --yellow: #f2cf63;
+  --green: #7fd88f;
+  --teal: #6fd6c0;
+  --sapphire: #7cc8f0;
+  --blue: #9cb8ff;
+  --stripes: var(--candy-cane);
+  color-scheme: dark;
+}
+
+:root[data-theme='snow'] {
+  --base: #f7f9fb;
+  --mantle: #eef2f5;
+  --crust: #e3e9ee;
+  --surface0: #dde4ea;
+  --surface1: #c9d3dc;
+  --surface2: #b4c0cb;
+  --subtext1: #4d5a63;
+  --text: #26323a;
+  --lavender: #4b55c8;
+  --mauve: #b3122b;
+  --pink: #a8306a;
+  --peach: #b23d00;
+  --yellow: #855600;
+  --green: #1d7a36;
+  --teal: #00717a;
+  --sapphire: #006b94;
+  --blue: #2d5fc4;
+  --stripes: var(--candy-cane);
+  color-scheme: light;
+}
+
 :root {
   /* The flags' own colours, as gradient stops: across the top stripe, and down each swatch in the theme picker */
   --flag-pan: #ff218c 0 33.33%, #ffd800 0 66.67%, #21b1ff 0;
@@ -274,6 +323,8 @@
   --flag-lesbian: #d52d00 0 14.29%, #ef7627 0 28.57%, #ff9a56 0 42.86%, #ffffff 0 57.14%, #d162a4 0 71.43%, #b55690 0 85.71%, #a30262 0;
   --flag-nonbinary: #fcf434 0 25%, #ffffff 0 50%, #9c59d1 0 75%, #2c2c2c 0;
   --flag-ace: #000000 0 25%, #a3a3a3 0 50%, #ffffff 0 75%, #800080 0;
+  /* Red, white and green, for the Christmas themes' stripe */
+  --candy-cane: repeating-linear-gradient(to right, #c8102e 0 1.5rem, #ffffff 0 3rem, #1e7b34 0 4.5rem, #ffffff 0 6rem);
   --stripes: linear-gradient(
     to right,
     var(--mauve) 0 12.5%,

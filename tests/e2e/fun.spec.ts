@@ -19,6 +19,33 @@ test.describe('fun', () => {
     await page.goto('/');
     await expect(page.locator('html')).not.toHaveAttribute('data-pride');
     await expect(page.locator('.pride-note')).toBeHidden();
+    await expect(page.locator('.christmas-note')).toBeHidden();
+  });
+
+  test('in December the stripe says Merry Christmas', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-15T12:00:00Z'));
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-christmas', '');
+    await expect(page.locator('.pride-note')).toBeHidden();
+    const note = page.locator('.christmas-note span');
+    await expect(note).toHaveCSS('opacity', '0');
+    await page.locator('.christmas-note').hover();
+    await expect(note).toHaveCSS('opacity', '1');
+    await expect(note).toHaveText('Merry Christmas 🎄');
+  });
+
+  test('in December pride mode wins, and turning it off goes back to Christmas', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-15T12:00:00Z'));
+    await page.goto('/');
+    const html = page.locator('html');
+    await page.keyboard.press('p');
+    await expect(html).toHaveAttribute('data-theme', 'rainbow');
+    await expect(page.locator('.christmas-note')).toBeHidden();
+    await page.getByRole('button', { name: 'Change theme' }).click();
+    await expect(page.locator('#theme-menu button:visible')).toHaveText(['Rainbow', 'Trans', 'Bi', 'Lesbian', 'Non-binary', 'Asexual', 'Pan']);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('p');
+    await expect(html).toHaveAttribute('data-theme', 'holly');
   });
 
   test('pressing the rainbow in "Made with" turns pride mode on and off, and it is remembered', async ({ page }) => {

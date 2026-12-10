@@ -10,7 +10,17 @@ import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import SearchDialog from '../components/SearchDialog.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../lib/posts';
-import { PRIDE_DEFAULT_THEME, PRIDE_MODE_KEY, PRIDE_STORAGE_KEY, PRIDE_THEMES, STORAGE_KEY, YEAR_THEMES } from '../lib/themes';
+import {
+  CHRISTMAS_DEFAULT_THEME,
+  CHRISTMAS_STORAGE_KEY,
+  CHRISTMAS_THEMES,
+  PRIDE_DEFAULT_THEME,
+  PRIDE_MODE_KEY,
+  PRIDE_STORAGE_KEY,
+  PRIDE_THEMES,
+  STORAGE_KEY,
+  YEAR_THEMES,
+} from '../lib/themes';
 // Made from scripts/og-default.html; used for link previews when a page has no image of its own
 import defaultSocialImage from '../assets/images/og-default.png';
 
@@ -45,9 +55,10 @@ const social = socialCard
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#24273a" />
-    <script is:inline define:vars={{ yearThemes: YEAR_THEMES.map((t) => t.id), prideThemes: PRIDE_THEMES.map((t) => t.id), prideDefault: PRIDE_DEFAULT_THEME, storageKey: STORAGE_KEY, prideStorageKey: PRIDE_STORAGE_KEY, prideModeKey: PRIDE_MODE_KEY }}>
+    <script is:inline define:vars={{ yearThemes: YEAR_THEMES.map((t) => t.id), prideThemes: PRIDE_THEMES.map((t) => t.id), christmasThemes: CHRISTMAS_THEMES.map((t) => t.id), prideDefault: PRIDE_DEFAULT_THEME, christmasDefault: CHRISTMAS_DEFAULT_THEME, storageKey: STORAGE_KEY, prideStorageKey: PRIDE_STORAGE_KEY, christmasStorageKey: CHRISTMAS_STORAGE_KEY, prideModeKey: PRIDE_MODE_KEY }}>
       // Apply the saved theme, and any fun modes, before the page paints. In pride mode, on all June and turned on by
-      // the rainbow in the footer the rest of the year, the picker offers pride flags instead; see src/lib/themes.ts
+      // the rainbow in the footer the rest of the year, the picker offers pride flags instead. In December it leads with
+      // the Christmas themes, unless pride mode is on; see src/lib/themes.ts
       const root = document.documentElement;
       // Blocked storage throws as soon as it is touched, so it is only named inside the try
       const read = (storage, key) => {
@@ -59,12 +70,19 @@ const social = socialCard
       };
       const june = new Date().getMonth() === 5;
       const pride = june || read('localStorage', prideModeKey) === 'on';
-      const theme = read('localStorage', pride ? prideStorageKey : storageKey);
+      const december = new Date().getMonth() === 11;
+      const christmas = december && !pride;
+      // Marks December even in pride mode, so turning pride mode off goes back to Christmas
+      if (december) root.dataset.christmas = '';
+      const theme = read('localStorage', pride ? prideStorageKey : christmas ? christmasStorageKey : storageKey);
       if (pride) {
         root.dataset.pride = '';
         root.dataset.theme = prideDefault;
+      } else if (christmas) {
+        root.dataset.theme = christmasDefault;
       }
-      if ((pride ? prideThemes : yearThemes).includes(theme)) root.dataset.theme = theme;
+      const allowed = pride ? prideThemes : christmas ? [...christmasThemes, ...yearThemes] : yearThemes;
+      if (allowed.includes(theme)) root.dataset.theme = theme;
       // Night vision (n) and unicorn mode (the Konami code) last for the visit; see fun.ts
       if (read('sessionStorage', 'night') === 'on') root.dataset.night = '';
       if (read('sessionStorage', 'unicorn') === 'on') root.dataset.unicorn = '';
@@ -96,6 +114,7 @@ const social = socialCard
     <a class="skip-link" href="#content">Skip to content</a>
     <div class="page-box">
       <div class="pride-note" aria-hidden="true"><span>Happy Pride 🌈</span></div>
+      <div class="christmas-note" aria-hidden="true"><span>Merry Christmas 🎄</span></div>
       <Header />
       <main id="content">
         <slot />

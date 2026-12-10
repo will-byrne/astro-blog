@@ -1,14 +1,25 @@
 /**
  * Choosing, saving and showing the theme, and pride mode, shared by the theme picker and the rainbow in fun.ts.
- * BaseLayout applies the saved theme, and pride mode, before the page paints; this keeps everything else in step.
+ * BaseLayout applies the saved theme, pride mode and December's Christmas themes before the page paints; this keeps
+ * everything else in step.
  */
-import { DEFAULT_THEME, PRIDE_DEFAULT_THEME, PRIDE_MODE_KEY, PRIDE_STORAGE_KEY, STORAGE_KEY } from '../lib/themes';
+import {
+  CHRISTMAS_DEFAULT_THEME,
+  CHRISTMAS_STORAGE_KEY,
+  DEFAULT_THEME,
+  PRIDE_DEFAULT_THEME,
+  PRIDE_MODE_KEY,
+  PRIDE_STORAGE_KEY,
+  STORAGE_KEY,
+} from '../lib/themes';
 
 const root = document.documentElement;
 const isJune = () => new Date().getMonth() === 5;
 const isPride = () => 'pride' in root.dataset;
-const storageKey = () => (isPride() ? PRIDE_STORAGE_KEY : STORAGE_KEY);
-const defaultTheme = () => (isPride() ? PRIDE_DEFAULT_THEME : DEFAULT_THEME);
+/** Which set of themes the picker offers. Pride mode wins over Christmas, as it is only on when asked for (or in June) */
+const season = () => (isPride() ? 'pride' : 'christmas' in root.dataset ? 'christmas' : 'year');
+const storageKey = () => ({ pride: PRIDE_STORAGE_KEY, christmas: CHRISTMAS_STORAGE_KEY, year: STORAGE_KEY })[season()];
+const defaultTheme = () => ({ pride: PRIDE_DEFAULT_THEME, christmas: CHRISTMAS_DEFAULT_THEME, year: DEFAULT_THEME })[season()];
 
 function read(key: string) {
   try {
@@ -27,8 +38,14 @@ function write(key: string, value: string) {
 }
 
 const allOptions = () => [...document.querySelectorAll<HTMLButtonElement>('[data-theme-option]')];
-/** Whether an option belongs in the picker right now: the pride flags in pride mode, the flavours otherwise */
-const offered = (option: HTMLElement) => option.dataset.season === (isPride() ? 'pride' : 'year');
+/**
+ * Whether an option belongs in the picker right now: the pride flags in pride mode, the Christmas themes and the
+ * flavours in December, the flavours otherwise
+ */
+const offered = (option: HTMLElement) => {
+  const now = season();
+  return option.dataset.season === now || (now === 'christmas' && option.dataset.season === 'year');
+};
 
 export const currentTheme = () => root.dataset.theme || defaultTheme();
 

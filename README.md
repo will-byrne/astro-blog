@@ -81,7 +81,7 @@ The resume page reads `resume.json` from a GitHub gist at build time. If the gis
 - Hover previews when you point at a link to another post
 - Search, an archive, an RSS feed (`/feed.xml`) and a sitemap
 - A share card image made for each post
-- Themes: the four Catppuccin flavours, swapped for pride flags in pride mode (always on in June). Code blocks follow the chosen theme
+- Themes: the four Catppuccin flavours, swapped for pride flags in pride mode (always on in June). In December the picker leads with two Christmas themes, Holly (dark) and Snow (light), starting on Holly, with the flavours still offered below them; pride mode wins if it is on. Code blocks follow the chosen theme
 - Fonts picked to be easy to read: Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono
 
 ### Easter eggs

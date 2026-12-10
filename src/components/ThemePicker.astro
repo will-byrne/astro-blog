@@ -1,9 +1,14 @@
 ---
 import Icon from './Icon.astro';
-import { PRIDE_THEMES, YEAR_THEMES } from '../lib/themes';
+import { CHRISTMAS_THEMES, PRIDE_THEMES, YEAR_THEMES } from '../lib/themes';
 
-// Every theme is in the page; theme.ts shows the flavours, or the pride flags in pride mode
-const themes = [...YEAR_THEMES.map((theme) => ({ ...theme, season: 'year' })), ...PRIDE_THEMES.map((theme) => ({ ...theme, season: 'pride' }))];
+// Every theme is in the page; theme.ts shows the flavours, the pride flags in pride mode, or in December the
+// Christmas themes followed by the flavours
+const themes = [
+  ...CHRISTMAS_THEMES.map((theme) => ({ ...theme, season: 'christmas' })),
+  ...YEAR_THEMES.map((theme) => ({ ...theme, season: 'year' })),
+  ...PRIDE_THEMES.map((theme) => ({ ...theme, season: 'pride' })),
+];
 ---
 <div class="theme-picker" data-theme-picker>
   <button type="button" class="icon-button" aria-label="Change theme" aria-expanded="false" aria-controls="theme-menu" data-theme-toggle>
@@ -11,7 +16,7 @@ const themes = [...YEAR_THEMES.map((theme) => ({ ...theme, season: 'year' })), .
   </button>
   <ul id="theme-menu" class="menu" hidden>
     {themes.map((theme) => (
-      <li hidden={theme.season === 'pride'}>
+      <li hidden={theme.season !== 'year'}>
         <button type="button" data-theme-option={theme.id} data-season={theme.season} data-base={theme.base} aria-pressed="false">
           <span class="swatch" style={`background:${theme.flag ? `linear-gradient(var(--flag-${theme.id}))` : theme.base};color:${theme.ink}`}><Icon name={theme.icon} /></span>
           {theme.label}

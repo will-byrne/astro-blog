@@ -1,5 +1,5 @@
 /*
-  The playful extras: pride, unicorns, sparkles and rainbows. See src/scripts/fun.ts for what turns them on.
+  The playful extras: pride, Christmas, unicorns, sparkles and rainbows. See src/scripts/fun.ts for what turns them on.
   Nothing here flashes, and nothing moves for people who ask their device for reduced motion.
 */
 
@@ -28,12 +28,14 @@
 .prose :is(p, li) a:nth-of-type(8n + 7):visited { text-decoration-color: var(--sapphire); }
 .prose :is(p, li) a:nth-of-type(8n + 8):visited { text-decoration-color: var(--blue); }
 
-/* Pride Month: hovering the flag stripe at the top says hello */
-.pride-note {
+/* Pride Month, and Christmas: hovering the stripe at the top says hello */
+.pride-note,
+.christmas-note {
   display: none;
 }
 
-:root[data-pride] .pride-note {
+:root[data-pride] .pride-note,
+:root[data-christmas]:not([data-pride]) .christmas-note {
   position: absolute;
   inset: 0 0 auto;
   z-index: 4;
@@ -42,7 +44,8 @@
   height: 0.9rem;
 }
 
-.pride-note span {
+.pride-note span,
+.christmas-note span {
   align-self: flex-start;
   margin-top: 0.5rem;
   padding: 0.25rem 0.75rem;
@@ -57,7 +60,8 @@
   transition: opacity 150ms ease;
 }
 
-.pride-note:hover span {
+.pride-note:hover span,
+.christmas-note:hover span {
   opacity: 1;
 }
 
@@ -147,7 +151,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pride-note span {
+  .pride-note span,
+  .christmas-note span {
     transition: none;
   }
 }
