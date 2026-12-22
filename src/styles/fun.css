@@ -51,7 +51,7 @@
   padding: 0.25rem 0.75rem;
   background: var(--mantle);
   border: 2px solid var(--surface1);
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   color: var(--text);
   font-weight: 700;
   white-space: nowrap;

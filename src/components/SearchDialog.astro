@@ -3,6 +3,7 @@ import Icon from './Icon.astro';
 ---
 <dialog id="search" aria-label="Search posts">
   <div class="bar">
+    <span class="caret" aria-hidden="true">&gt;</span>
     <input id="search-input" type="search" placeholder="Search posts" aria-label="Search posts" autocomplete="off" />
     <button type="button" class="icon-button" data-search-close aria-label="Close search"><Icon name="close" /></button>
   </div>
@@ -19,7 +20,7 @@ import Icon from './Icon.astro';
     padding: 0.75rem;
     background: var(--mantle);
     border: 2px solid var(--surface1);
-    border-radius: 0.75rem;
+    border-radius: 0.25rem;
     color: var(--text);
   }
 
@@ -27,9 +28,18 @@ import Icon from './Icon.astro';
     background: color-mix(in srgb, var(--crust) 80%, transparent);
   }
 
+  /* A command line: a > prompt, then the search */
   #search .bar {
     display: flex;
+    align-items: center;
     gap: 0.5rem;
+  }
+
+  #search .caret {
+    padding-left: 0.25rem;
+    color: var(--green);
+    font-family: var(--font-mono);
+    font-weight: 700;
   }
 
   #search-input {
@@ -39,9 +49,17 @@ import Icon from './Icon.astro';
     padding-inline: 0.75rem;
     background: var(--base);
     border: 1px solid var(--surface2);
-    border-radius: 0.5rem;
+    border-radius: 0;
     color: var(--text);
     font: inherit;
+    font-family: var(--font-mono);
+    caret-color: var(--pink);
+  }
+
+  #search-input:focus-visible {
+    border-color: var(--pink);
+    outline: 1px solid var(--pink);
+    outline-offset: 0;
   }
 
   #search-input::placeholder {
@@ -67,7 +85,7 @@ import Icon from './Icon.astro';
   #search-results a {
     display: block;
     padding: 0.75rem 0.5rem;
-    border-radius: 0.5rem;
+    border-radius: 0.25rem;
     color: var(--text);
     text-decoration: none;
   }

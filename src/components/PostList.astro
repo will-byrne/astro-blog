@@ -17,7 +17,7 @@ const featured = page === 1 ? posts[0] : undefined;
 const rest = featured ? posts.slice(1) : posts;
 ---
 {featured && (
-  <article class="featured">
+  <article class="featured window" data-title={`${featured.id}.md`}>
     {featured.data.image && <Image src={featured.data.image.url} alt="" widths={[640, 960, 1280]} sizes="(min-width: 64rem) 38rem, calc(100vw - 2.5rem)" loading="eager" fetchpriority="high" />}
     <p class="meta">Latest · <time datetime={featured.data.pubDate.toISOString()}>{formatDate(featured.data.pubDate)}</time> · {featured.data.category}</p>
     <h2><a href={postUrl(featured)}>{featured.data.title}</a></h2>
@@ -45,15 +45,19 @@ const rest = featured ? posts.slice(1) : posts;
 <style>
   .featured {
     position: relative;
-    margin: -0.75rem -0.75rem 2.25rem;
-    padding: 0.75rem;
-    border-radius: 1rem;
-    transition: background-color 150ms ease;
+    margin: 0 0 2.25rem;
+    padding-bottom: 1rem;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .featured > :global(*) {
+    margin-inline: 1rem;
   }
 
   .featured:focus-within,
   .featured:hover {
     background: color-mix(in srgb, var(--pink) 8%, var(--mantle));
+    border-color: var(--pink);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -62,16 +66,20 @@ const rest = featured ? posts.slice(1) : posts;
     }
   }
 
+  /* The screenshot fills the window from edge to edge, under its title bar */
   .featured img {
-    width: 100%;
+    width: calc(100% + 2rem);
+    margin: 0 -1rem 1rem;
     aspect-ratio: 2 / 1;
-    margin-bottom: 1rem;
-    border-radius: 0.75rem;
     object-fit: cover;
   }
 
   .featured .meta {
-    margin: 0 0 0.25rem;
+    margin-block: 1rem 0.25rem;
+  }
+
+  .featured img + .meta {
+    margin-top: 0;
   }
 
   .featured h2 {
@@ -94,36 +102,45 @@ const rest = featured ? posts.slice(1) : posts;
   }
 
   .excerpt {
-    margin: 0.5rem 0 0;
+    margin-block: 0.5rem 0;
     color: var(--subtext1);
   }
 
-  /* Image beside the text on wide screens */
+  /* Image beside the text on wide screens; the title bar keeps the top row */
   @media (min-width: 64rem) {
     .featured:has(img) {
       display: grid;
       grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      grid-template-rows: 1fr auto auto auto 1fr;
+      grid-template-rows: auto 1fr auto auto auto 1fr;
       align-items: start;
-      column-gap: 2.5rem;
+      column-gap: 2rem;
+      padding-bottom: 0;
+    }
+
+    .featured:has(img)::before {
+      grid-area: 1 / 1 / 2 / -1;
     }
 
     .featured:has(img) img {
-      grid-row: 1 / -1;
+      grid-row: 2 / -1;
+      width: 100%;
+      margin: 0;
       aspect-ratio: 16 / 10;
-      margin-bottom: 0;
     }
 
     .featured:has(img) .meta {
-      grid-area: 2 / 2;
+      grid-area: 3 / 2;
+      margin: 0 1.5rem 0.25rem 0;
     }
 
     .featured:has(img) h2 {
-      grid-area: 3 / 2;
+      grid-area: 4 / 2;
+      margin: 0 1.5rem 0 0;
     }
 
     .featured:has(img) .excerpt {
-      grid-area: 4 / 2;
+      grid-area: 5 / 2;
+      margin: 0.5rem 1.5rem 0 0;
     }
   }
 
@@ -145,10 +162,21 @@ const rest = featured ? posts.slice(1) : posts;
     margin-top: 2.5rem;
   }
 
+  /* Square buttons, like the rest of the console */
   .pagination a {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
+    padding-inline: 1rem;
+    border: 1px solid var(--surface1);
+    color: var(--text);
+    font-family: var(--font-mono);
     font-weight: 700;
+    text-decoration: none;
+  }
+
+  .pagination a:hover {
+    border-color: var(--pink);
+    color: var(--pink);
   }
 </style>

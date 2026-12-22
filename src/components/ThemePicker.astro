@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { CHRISTMAS_THEMES, PRIDE_THEMES, YEAR_THEMES } from '../lib/themes';
+import { CHRISTMAS_THEMES, DEFAULT_THEME, PRIDE_THEMES, YEAR_THEMES } from '../lib/themes';
 
 // Every theme is in the page; theme.ts shows the flavours, the pride flags in pride mode, or in December the
 // Christmas themes followed by the flavours
@@ -9,10 +9,18 @@ const themes = [
   ...YEAR_THEMES.map((theme) => ({ ...theme, season: 'year' })),
   ...PRIDE_THEMES.map((theme) => ({ ...theme, season: 'pride' })),
 ];
+// The status line names the theme in use, like tmux's right-hand segments. It comes from data-theme on <html>, which
+// is set before the page paints, so it is right from the start without waiting for a script.
+const label = (id: string) => themes.find((theme) => theme.id === id)!.label.toLowerCase();
+const flavourCss = [
+  `:root:not([data-theme]) .flavour::before { content: '${label(DEFAULT_THEME)}'; }`,
+  ...themes.map((theme) => `:root[data-theme='${theme.id}'] .flavour::before { content: '${label(theme.id)}'; }`),
+].join('\n');
 ---
 <div class="theme-picker" data-theme-picker>
   <button type="button" class="icon-button" aria-label="Change theme" aria-expanded="false" aria-controls="theme-menu" data-theme-toggle>
     <Icon name="palette" />
+    <span class="flavour" aria-hidden="true"></span>
   </button>
   <ul id="theme-menu" class="menu" hidden>
     {themes.map((theme) => (
@@ -72,13 +80,36 @@ const themes = [
   });
 </script>
 
+<style is:inline set:html={flavourCss}></style>
+
 <style>
   .theme-picker {
     position: relative;
   }
 
   [data-theme-toggle] {
-    color: var(--mauve);
+    gap: 0.5rem;
+    width: auto;
+    padding-inline: 0.75rem;
+    border-radius: 0;
+    color: var(--pink);
+  }
+
+  [data-theme-toggle][aria-expanded='true'] {
+    background: var(--surface0);
+  }
+
+  /* theme: macchiato, from wider phones up */
+  .flavour {
+    display: none;
+    color: var(--subtext1);
+    font-size: 0.9rem;
+  }
+
+  @media (min-width: 26rem) {
+    .flavour {
+      display: inline;
+    }
   }
 
   .menu {
@@ -92,7 +123,7 @@ const themes = [
     list-style: none;
     background: var(--mantle);
     border: 2px solid var(--surface1);
-    border-radius: 0.75rem;
+    border-radius: 0.25rem;
   }
 
   .menu[hidden],
@@ -109,7 +140,7 @@ const themes = [
     padding: 0.25rem 0.6rem 0.25rem 0.25rem;
     background: none;
     border: 0;
-    border-radius: 0.5rem;
+    border-radius: 0.25rem;
     color: var(--text);
     text-align: left;
     cursor: pointer;

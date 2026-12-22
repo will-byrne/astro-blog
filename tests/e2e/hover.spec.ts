@@ -16,6 +16,8 @@ for (const theme of THEMES) {
       await page.goto('/');
       const entry = page.locator('.entry article').first();
       const title = entry.locator('.title a');
+      // Hovering scrolls an entry below the fold into view, which would move it for reasons of its own
+      await title.scrollIntoViewIfNeeded();
       const before = { colour: await background(entry), title: await box(title) };
 
       await title.hover();

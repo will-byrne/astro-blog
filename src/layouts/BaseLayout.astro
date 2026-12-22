@@ -1,8 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
-import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
-import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
 import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-mono/wght-italic.css';
 import '../styles/global.css';
 import '../styles/fun.css';
 import Header from '../components/Header.astro';
@@ -10,6 +9,7 @@ import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import SearchDialog from '../components/SearchDialog.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../lib/posts';
+import { PROMPT_USER, promptFor } from '../lib/prompt';
 import {
   CHRISTMAS_DEFAULT_THEME,
   CHRISTMAS_STORAGE_KEY,
@@ -38,6 +38,7 @@ interface Props {
 const { pageTitle, description = SITE_DESCRIPTION, image, imageAlt, ogType = 'website', socialCard } = Astro.props;
 const title = pageTitle === SITE_TITLE ? SITE_TITLE : `${pageTitle} | ${SITE_TITLE}`;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const prompt = promptFor(Astro.url.pathname);
 // Cropped to the 1.91:1 shape link previews use, up to 1200x630. Images are never enlarged, so a small
 // image gets the largest crop of that shape it can fill, and the tags below always give the real size.
 async function cropForPreview(source: ImageMetadata) {
@@ -115,8 +116,13 @@ const social = socialCard
     <div class="page-box">
       <div class="pride-note" aria-hidden="true"><span>Happy Pride 🌈</span></div>
       <div class="christmas-note" aria-hidden="true"><span>Merry Christmas 🎄</span></div>
+      <div class="window-bar" aria-hidden="true">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="title">{PROMPT_USER}: {prompt.cwd}</span>
+      </div>
       <Header />
       <main id="content">
+        <p class="prompt" aria-hidden="true"><span class="user">{PROMPT_USER}</span>:<span class="path">{prompt.cwd}</span>$ <span class="cmd">{prompt.command}</span></p>
         <slot />
       </main>
       <Footer />
@@ -140,8 +146,9 @@ const social = socialCard
         bottom: 1rem;
         z-index: 5;
         background: var(--surface0);
-        border-radius: 50%;
-        color: var(--mauve);
+        border: 1px solid var(--surface1);
+        border-radius: 0.25rem;
+        color: var(--pink);
       }
 
       #back-to-top[hidden] {

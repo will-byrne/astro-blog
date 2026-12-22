@@ -34,7 +34,7 @@ const isCurrent = (href: string) => {
       <ThemePicker />
     </div>
   </div>
-  <nav aria-label="Main" class="cycle">
+  <nav aria-label="Main">
     {links.map(({ href, label }) => (
       <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
     ))}
@@ -42,68 +42,86 @@ const isCurrent = (href: string) => {
 </header>
 
 <style>
+  /* A tmux-style status line across the top of the window: the site in a pink segment, then the pages, then search
+     and the theme. On phones the pages get a row of their own. */
   .site-header {
-    padding-top: 1rem;
-    border-bottom: 2px solid var(--surface0);
+    margin-inline: calc(-1 * var(--pad));
+    background: var(--mantle);
+    border-block: 1px solid var(--surface0);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1.2;
   }
 
   .top {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-between;
-    gap: 0.5rem;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.6rem;
     min-height: var(--tap);
-    color: var(--text);
+    padding-inline: 0.75rem 0.9rem;
+    background: var(--pink);
+    color: var(--base);
     font-weight: 700;
     text-decoration: none;
+    white-space: nowrap;
   }
 
   .brand:hover {
-    color: var(--mauve);
+    background: color-mix(in srgb, var(--pink) 85%, var(--text));
+    color: var(--base);
+  }
+
+  .brand img {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
   }
 
   .actions {
     display: flex;
-    gap: 0.25rem;
+  }
+
+  .actions > :global(*) {
+    border-left: 1px solid var(--surface0);
   }
 
   .actions > button {
     color: var(--yellow);
-  }
-
-  .brand img {
-    border-radius: 50%;
+    border-radius: 0;
   }
 
   nav {
     display: flex;
-    gap: 0.25rem clamp(0.75rem, 4vw, 1.25rem);
     flex-wrap: wrap;
+    border-top: 1px solid var(--surface0);
   }
 
   nav a {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
-    margin-bottom: -2px;
-    border-bottom: 2px solid transparent;
+    padding-inline: 0.9rem;
     color: var(--subtext1);
     text-decoration: none;
+    text-transform: lowercase;
   }
 
   nav a:hover {
-    color: var(--accent);
+    background: var(--surface0);
+    color: var(--text);
   }
 
+  /* The page you are on, like tmux's current window */
   nav a[aria-current='page'] {
-    border-bottom-color: var(--accent);
-    color: var(--accent);
+    background: var(--surface0);
+    box-shadow: inset 0 -2px var(--pink);
+    color: var(--pink);
     font-weight: 700;
   }
 
@@ -112,8 +130,13 @@ const isCurrent = (href: string) => {
     nav {
       flex-wrap: nowrap;
       justify-content: space-between;
-      gap: 0.25rem;
-      font-size: 1rem;
+    }
+
+    nav a {
+      flex: 1;
+      justify-content: center;
+      padding-inline: 0.25rem;
+      font-size: 0.85rem;
     }
   }
 
@@ -121,33 +144,33 @@ const isCurrent = (href: string) => {
   @media (max-width: 23rem) {
     nav {
       display: grid;
-      grid-template-columns: repeat(3, auto);
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .brand img {
+      display: none;
     }
   }
 
-  /* One row once there is room: brand on the left, links and search on the right */
+  /* One row once there is room: site, pages, then search and theme on the right */
   @media (min-width: 48rem) {
     .site-header {
       display: flex;
-      align-items: flex-end;
-      padding-block: 0.75rem 0;
+      align-items: stretch;
     }
 
     .top {
       display: contents;
     }
 
-    .brand {
-      margin-right: auto;
-    }
-
     nav {
       order: 1;
+      border-top: 0;
     }
 
     .actions {
       order: 2;
-      margin-left: 0.75rem;
+      margin-left: auto;
     }
   }
 </style>

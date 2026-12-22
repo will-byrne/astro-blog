@@ -15,7 +15,7 @@ const topDepth = Math.min(...filteredHeadings.map((h) => h.depth));
 ---
 
 {filteredHeadings.length > 1 && (
-  <details class="toc" data-toc>
+  <details class="toc window" data-title="toc.md" data-toc>
     <summary>On this page</summary>
     <ol>
       {filteredHeadings.map((heading) => (
@@ -32,7 +32,6 @@ const topDepth = Math.min(...filteredHeadings.map((h) => h.depth));
     grid-area: toc;
     margin-block: 1.5rem;
     background: var(--mantle);
-    border-radius: 0.75rem;
   }
 
   summary {
@@ -83,11 +82,9 @@ const topDepth = Math.min(...filteredHeadings.map((h) => h.depth));
       max-height: calc(100dvh - 3rem);
       margin-block: 2.5rem 0;
       overflow-y: auto;
-      background: none;
     }
 
     summary {
-      padding-inline: 0;
       list-style: none;
       cursor: default;
       pointer-events: none;
@@ -98,7 +95,6 @@ const topDepth = Math.min(...filteredHeadings.map((h) => h.depth));
     }
 
     ol {
-      padding: 0;
       font-size: 0.95rem;
     }
 

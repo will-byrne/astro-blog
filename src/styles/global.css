@@ -337,7 +337,6 @@
     var(--blue) 0
   );
 
-  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
 
   --reading: 44rem;
@@ -394,7 +393,7 @@ body {
   min-height: 100dvh;
   margin: 0;
   color: var(--text);
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: 1.125rem;
   line-height: 1.7;
   letter-spacing: 0.01em;
@@ -441,7 +440,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--mauve);
+  outline: 3px solid var(--pink);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
@@ -470,7 +469,9 @@ button {
   flex: 1;
   flex-direction: column;
   width: 100%;
-  padding-inline: var(--gutter);
+  /* The window's inner padding; the title bar and status line reach out past it to the edges */
+  --pad: var(--gutter);
+  padding-inline: var(--pad);
   background: var(--base);
 }
 
@@ -479,19 +480,158 @@ button {
   content: '';
   position: absolute;
   inset: 0 0 auto;
+  z-index: 1;
   height: 0.3rem;
   background: var(--stripes);
 }
 
-/* On phones the box fills the screen; from tablets up it floats on the darker page */
+/* On phones the box fills the screen; from tablets up it floats on the darker page as a terminal window */
 @media (min-width: 48rem) {
+  html {
+    background: var(--crust);
+  }
+
   .page-box {
+    --pad: 3rem;
     width: min(100% - 3rem, var(--box));
     margin: 1.5rem auto;
-    padding-inline: 3rem;
-    border-radius: 1rem;
+    border: 1px solid var(--surface1);
+    border-radius: 0.5rem;
+    box-shadow: 0 1.25rem 2.5rem -1.25rem rgb(0 0 0 / 0.6);
     overflow: clip;
   }
+}
+
+/*
+  The console look, after a terminal: a title bar with traffic lights, a tmux-style status line (Header.astro), and a
+  shell prompt above each page's title. Everything is in Atkinson Hyperlegible Mono, a monospace made to be easy to
+  read.
+*/
+.window-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-inline: calc(-1 * var(--pad));
+  padding: 0.75rem 1rem 0.5rem;
+  background: var(--mantle);
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.window-bar .dot {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--surface2);
+}
+
+.window-bar .dot:nth-child(1) {
+  background: var(--pink);
+}
+
+.window-bar .dot:nth-child(2) {
+  background: var(--yellow);
+}
+
+.window-bar .dot:nth-child(3) {
+  background: var(--green);
+}
+
+.window-bar .title {
+  min-width: 0;
+  margin-inline: 0.5rem auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A panel drawn as a small terminal window, named by its data-title. The title bar is decoration, so screen readers
+   skip it. */
+.window {
+  background: var(--base);
+  border: 1px solid var(--surface1);
+  border-radius: 0.5rem;
+  overflow: clip;
+}
+
+.window::before {
+  content: attr(data-title) / '';
+  display: block;
+  padding: 0.45rem 1rem 0.45rem 4.75rem;
+  background:
+    radial-gradient(circle closest-side, var(--pink) 98%, transparent) 1rem 50% / 0.7rem 0.7rem no-repeat,
+    radial-gradient(circle closest-side, var(--yellow) 98%, transparent) 2.1rem 50% / 0.7rem 0.7rem no-repeat,
+    radial-gradient(circle closest-side, var(--green) 98%, transparent) 3.2rem 50% / 0.7rem 0.7rem no-repeat,
+    var(--mantle);
+  border-bottom: 1px solid var(--surface0);
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* will@blog:~/archives$ ls, above each page's title */
+.prompt {
+  margin: 2.5rem 0 0;
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.prompt .user {
+  color: var(--green);
+}
+
+.prompt .path {
+  color: var(--blue);
+}
+
+.prompt .cmd {
+  color: var(--text);
+}
+
+/* A block cursor after the page's title, blinking like a shell's. It stays still for people who ask for reduced motion. */
+:root:not([data-unicorn]) :is(.page-title, .post-title)::after {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.9em;
+  margin-left: 0.2em;
+  vertical-align: -0.1em;
+  background: var(--pink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-unicorn]) :is(.page-title, .post-title)::after {
+    animation: blink 1.1s steps(1) infinite;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Markdown-style markers before headings, like a README in a terminal. Screen readers skip them. */
+:is(.prose h2, .year h2, .related h2)::before {
+  content: '## ' / '';
+  color: var(--surface2);
+  font-family: var(--font-mono);
+}
+
+.prose h3::before {
+  content: '### ' / '';
+  color: var(--surface2);
+  font-family: var(--font-mono);
 }
 
 .skip-link {
@@ -500,14 +640,14 @@ button {
   top: -4rem;
   z-index: 10;
   padding: 0.5rem 1rem;
-  background: var(--mauve);
-  color: var(--crust);
-  border-radius: 0.5rem;
+  background: var(--pink);
+  color: var(--base);
+  border-radius: 0.25rem;
 }
 
 .skip-link:focus {
   top: 1rem;
-  color: var(--crust);
+  color: var(--base);
 }
 
 /* Accent colours follow position in a list, never what an item is, so new items need no styling.
@@ -561,9 +701,10 @@ button {
 }
 
 /* Shared text */
+/* Right under the prompt */
 .page-title {
-  margin-top: 2.5rem;
-  color: var(--mauve);
+  margin-top: 0.25rem;
+  color: var(--pink);
   font-size: clamp(2rem, 7vw, 2.75rem);
 }
 
@@ -591,7 +732,7 @@ button {
   padding: 0;
   background: none;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   color: var(--accent, var(--text));
   cursor: pointer;
 }
@@ -625,7 +766,7 @@ button {
 }
 
 .prose h1 {
-  color: var(--mauve);
+  color: var(--pink);
   font-size: 1.75rem;
 }
 
@@ -706,12 +847,12 @@ button {
   padding: 1em 1.25em;
   background: var(--mantle);
   border-left-color: var(--yellow);
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: 0 0.25rem 0.25rem 0;
   color: var(--text);
 }
 
 .prose img {
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
 }
 
 /* For small images in posts: wrap the Markdown image in <div class="image-small"> */
@@ -726,7 +867,7 @@ button {
 .prose :not(pre) > code {
   padding: 0.1em 0.35em;
   background: var(--mantle);
-  border-radius: 0.3rem;
+  border-radius: 0.2rem;
   color: var(--peach);
   font-family: var(--font-mono);
   font-size: 0.9em;
@@ -736,18 +877,35 @@ button {
 .code-block {
   margin-inline: 0;
   background: var(--mantle);
-  border-radius: 0.75rem;
+  border-radius: 0.25rem;
   overflow: hidden;
 }
 
 .code-block figcaption {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.75rem;
   padding-left: 1rem;
   background: var(--crust);
   color: var(--sapphire);
+  font-family: var(--font-mono);
   font-size: 0.9rem;
+}
+
+/* Traffic lights, so each code block reads as a little terminal window */
+.code-block figcaption::before {
+  content: '';
+  flex: none;
+  width: 2.9rem;
+  height: 0.7rem;
+  background:
+    radial-gradient(circle closest-side, var(--pink) 98%, transparent) 0 / 0.7rem 0.7rem no-repeat,
+    radial-gradient(circle closest-side, var(--yellow) 98%, transparent) 1.1rem / 0.7rem 0.7rem no-repeat,
+    radial-gradient(circle closest-side, var(--green) 98%, transparent) 2.2rem / 0.7rem 0.7rem no-repeat;
+}
+
+.code-block figcaption .copy-button {
+  margin-left: auto;
 }
 
 .copy-button {
@@ -755,13 +913,13 @@ button {
   min-height: var(--tap);
   background: none;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   color: var(--lavender);
   cursor: pointer;
 }
 
 .copy-button:hover {
-  color: var(--mauve);
+  color: var(--pink);
 }
 
 .code-block pre {
@@ -859,7 +1017,7 @@ button {
 #lightbox img {
   max-width: 100%;
   max-height: 100%;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   object-fit: contain;
 }
 
@@ -871,7 +1029,7 @@ button {
   padding: 0.75rem;
   background: var(--mantle);
   border: 2px solid var(--surface1);
-  border-radius: 0.75rem;
+  border-radius: 0.25rem;
   box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--crust) 60%, transparent);
   pointer-events: none;
 }
@@ -885,7 +1043,7 @@ button {
   width: 100%;
   aspect-ratio: 2 / 1;
   margin-bottom: 0.5rem;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   object-fit: cover;
 }
 
