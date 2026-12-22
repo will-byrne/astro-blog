@@ -10,6 +10,8 @@ const {
   getExcerpt,
   getPosts,
   getReadingTime,
+  getWordCount,
+  formatWordCount,
   getSeries,
   getBacklinks,
   linkedPostIds,
@@ -225,6 +227,27 @@ describe('getReadingTime', () => {
   it('does not count link URLs or image Markdown as words', () => {
     const body = `${'word '.repeat(200)} ![alt text here](/a.png) [link](https://example.com/a/b/c)`;
     expect(getReadingTime(makePost({ body }))).toBe(2);
+  });
+});
+
+describe('getWordCount', () => {
+  it('counts the words of the text, not of links or images', () => {
+    expect(getWordCount(makePost({ body: 'One [two three](https://example.com) ![alt text](a.png) four' }))).toBe(4);
+  });
+});
+
+describe('formatWordCount', () => {
+  it.each([
+    [0, '0'],
+    [783, '783'],
+    [999, '999'],
+    [1000, '1.0k'],
+    [2249, '2.2k'],
+    [9949, '9.9k'],
+    [9950, '10k'],
+    [171_400, '171k'],
+  ])('%i words is %s', (words, shown) => {
+    expect(formatWordCount(words)).toBe(shown);
   });
 });
 

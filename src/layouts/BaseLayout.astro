@@ -129,10 +129,24 @@ const social = socialCard
     </div>
     <button type="button" id="back-to-top" class="icon-button" aria-label="Back to top" hidden><Icon name="up" /></button>
     <SearchDialog />
+    <!-- An image viewer window: the file in the title bar, then a status line with its keys. In a gallery it steps
+         from one image to the next (see site.ts). -->
     <dialog id="lightbox" aria-label="Enlarged image">
-      <img alt="" />
-      <div class="lightbox-drawing" hidden></div>
-      <button type="button" class="icon-button" aria-label="Close image"><Icon name="close" /></button>
+      <div class="viewer">
+        <div class="window-bar" aria-hidden="true">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="title viewer-title"></span>
+        </div>
+        <img alt="" />
+        <div class="lightbox-drawing" hidden></div>
+        <div class="viewer-status">
+          <button type="button" class="viewer-step" data-step="-1" aria-label="Previous image"><span aria-hidden="true">← prev</span></button>
+          <span class="viewer-position"><span class="visible" aria-hidden="true"></span><span class="sr-only" aria-live="polite"></span></span>
+          <button type="button" class="viewer-step" data-step="1" aria-label="Next image"><span aria-hidden="true">next →</span></button>
+          <span class="viewer-keys" aria-hidden="true"></span>
+        </div>
+      </div>
+      <button type="button" class="icon-button lightbox-close" aria-label="Close image"><Icon name="close" /></button>
     </dialog>
     <p id="fun-status" class="sr-only" aria-live="polite"></p>
     <script>

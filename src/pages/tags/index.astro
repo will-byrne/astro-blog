@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import TopicNav from '../../components/TopicNav.astro';
 import TermChart from '../../components/TermChart.astro';
 import { getPosts, getTags } from '../../lib/posts';
 
@@ -9,7 +8,7 @@ const tags = getTags(await getPosts());
 
 <BaseLayout pageTitle="Tags" ogType="article">
   <h1 class="page-title">Tags</h1>
-  <TopicNav />
+  <p class="page-intro">{tags.length} tags. A post can have as many as it needs.</p>
   <TermChart noun="tags" terms={tags} basePath="/tags/" title="Posts per tag" minPosts={2} />
   <ul class="cycle" data-term-list>
     {tags.map(({ slug, label, posts }) => (

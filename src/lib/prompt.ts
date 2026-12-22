@@ -27,5 +27,7 @@ export function promptFor(pathname: string): Prompt {
   const page = parts[0]?.match(/^page(\d+)$/);
   if (page) return { cwd: '~', command: `ls -t | page ${page[1]}` };
   if (parts.length === 1 && DOCUMENTS[parts[0]]) return { cwd: '~', command: `cat ${DOCUMENTS[parts[0]]}` };
+  // The archive is laid out as a long listing of every post
+  if (parts.length === 1 && parts[0] === 'archives') return { cwd: '~/posts', command: 'ls -la' };
   return { cwd: ['~', ...parts].join('/'), command: 'ls' };
 }

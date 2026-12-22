@@ -8,7 +8,8 @@ import { SITE_TITLE } from '../lib/posts';
 const links = [
   { href: '/', label: 'Journal' },
   { href: '/archives/', label: 'Archive' },
-  { href: '/categories/', label: 'Topics' },
+  { href: '/categories/', label: 'Categories' },
+  { href: '/tags/', label: 'Tags' },
   { href: '/gallery/', label: 'Gallery' },
   { href: '/resume/', label: 'Resume' },
   { href: '/about/', label: 'About' },
@@ -16,8 +17,6 @@ const links = [
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const isCurrent = (href: string) => {
   if (href === '/') return path === '/' || /^\/(page\d+|posts)\//.test(path);
-  // Topics covers both categories and tags; their pages switch between the two
-  if (href === '/categories/') return /^\/(categories|tags)\//.test(path);
   return path.startsWith(href);
 };
 ---
@@ -125,35 +124,30 @@ const isCurrent = (href: string) => {
     font-weight: 700;
   }
 
-  /* Keep all the links on one line on phones */
-  @media (max-width: 30rem) {
-    nav {
-      flex-wrap: nowrap;
-      justify-content: space-between;
-    }
-
+  /* Until there is room for one row, the links get a row of their own, sharing it out between them and wrapping
+     onto a second row on phones */
+  @media (max-width: 71.99rem) {
     nav a {
-      flex: 1;
+      flex: 1 1 auto;
       justify-content: center;
-      padding-inline: 0.25rem;
+      padding-inline: 0.5rem;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    nav a {
       font-size: 0.85rem;
     }
   }
 
-  /* Too narrow for six links on one line: two even rows of three instead */
   @media (max-width: 23rem) {
-    nav {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-    }
-
     .brand img {
       display: none;
     }
   }
 
-  /* One row once there is room: site, pages, then search and theme on the right */
-  @media (min-width: 48rem) {
+  /* One row once there is room for all of it: site, pages, then search and theme on the right */
+  @media (min-width: 72rem) {
     .site-header {
       display: flex;
       align-items: stretch;

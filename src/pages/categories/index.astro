@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import TopicNav from '../../components/TopicNav.astro';
 import TermChart from '../../components/TermChart.astro';
 import { getCategories, getPosts } from '../../lib/posts';
 
@@ -9,7 +8,7 @@ const categories = getCategories(await getPosts());
 
 <BaseLayout pageTitle="Categories" ogType="article">
   <h1 class="page-title">Categories</h1>
-  <TopicNav />
+  <p class="page-intro">{categories.length} categories. Every post is filed under one of them.</p>
   <TermChart noun="categories" terms={categories} basePath="/categories/" title="Posts per category" />
   <ul class="cycle" data-term-list>
     {categories.map(({ slug, label, posts }) => (

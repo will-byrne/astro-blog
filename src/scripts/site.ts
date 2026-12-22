@@ -112,12 +112,61 @@ function largestSource(img: HTMLImageElement) {
   return candidates.reduce((best, next) => (parseFloat(next[1]) > parseFloat(best[1]) ? next : best))[0];
 }
 
-function openLightbox(img: HTMLImageElement) {
+const viewerTitle = lightbox.querySelector<HTMLElement>('.viewer-title')!;
+const viewerKeys = lightbox.querySelector<HTMLElement>('.viewer-keys')!;
+const position = lightbox.querySelector<HTMLElement>('.viewer-position .visible')!;
+const positionSpoken = lightbox.querySelector<HTMLElement>('.viewer-position .sr-only')!;
+// The images the open one can step through: the rest of its gallery, or just itself
+let group: HTMLImageElement[] = [];
+let index = 0;
+
+// Gallery images carry their file name; others take it from their address, e.g. /_astro/andromeda.Ab12.webp
+function fileName(img: HTMLImageElement) {
+  if (img.dataset.file) return img.dataset.file;
+  const last = (img.currentSrc || img.src).split(/[?#]/)[0].split('/').pop() ?? '';
+  return decodeURIComponent(last).split('.')[0] || 'image';
+}
+
+function showImage(img: HTMLImageElement) {
   lightboxImage.hidden = false;
   lightboxDrawing.hidden = true;
   lightboxImage.src = largestSource(img);
   lightboxImage.alt = img.alt;
+  const stepping = group.length > 1;
+  viewerTitle.textContent = stepping ? `${fileName(img)} [${index + 1}/${group.length}]` : fileName(img);
+  position.textContent = `${index + 1}/${group.length}`;
+  positionSpoken.textContent = stepping ? `Image ${index + 1} of ${group.length}` : '';
+}
+
+function openLightbox(img: HTMLImageElement) {
+  const gallery = img.closest('[data-gallery]');
+  group = gallery ? [...gallery.querySelectorAll<HTMLImageElement>('img[data-zoomable]')] : [img];
+  index = Math.max(0, group.indexOf(img));
+  lightbox.toggleAttribute('data-stepping', group.length > 1);
+  viewerKeys.textContent = group.length > 1 ? '←/→ step · esc close' : 'esc close';
+  showImage(img);
   lightbox.showModal();
+}
+
+function step(by: number) {
+  if (group.length < 2) return;
+  index = (index + by + group.length) % group.length;
+  showImage(group[index]);
+}
+
+lightbox.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
+
+for (const button of lightbox.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+  button.addEventListener('click', (event) => {
+    // A click anywhere else closes the viewer
+    event.stopPropagation();
+    step(Number(button.dataset.step));
+  });
 }
 
 document.querySelectorAll<HTMLImageElement>('.prose img, [data-zoomable]').forEach((img) => {
@@ -141,6 +190,10 @@ document.querySelectorAll('[data-zoomable-svg]').forEach((button) => {
     lightboxImage.hidden = true;
     lightboxDrawing.replaceChildren(button.querySelector('svg')!.cloneNode(true));
     lightboxDrawing.hidden = false;
+    group = [];
+    lightbox.removeAttribute('data-stepping');
+    viewerTitle.textContent = 'star-map.svg';
+    viewerKeys.textContent = 'esc close';
     lightbox.showModal();
   });
 });

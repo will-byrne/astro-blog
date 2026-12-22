@@ -3,9 +3,11 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getGalleries } from '../../lib/gallery-content';
 import { previewImages } from '../../lib/gallery';
+import { PROMPT_USER } from '../../lib/prompt';
 
 const galleries = getGalleries();
 const count = (n: number) => `${n} ${n === 1 ? 'image' : 'images'}`;
+const owner = PROMPT_USER.split('@')[0];
 ---
 
 <BaseLayout pageTitle="Gallery" ogType="website">
@@ -15,11 +17,12 @@ const count = (n: number) => `${n} ${n === 1 ? 'image' : 'images'}`;
   <ul class="cards cycle">
     {galleries.map((gallery) => (
       <li>
-        <article class="card">
+        <article class="card window" data-title={`${gallery.id}/`}>
           <Image src={gallery.cover.src} alt="" widths={[400, 800, 1200]} sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw - 2.5rem)" class="cover" />
           <div class="text">
             <h2><a href={`/gallery/${gallery.id}/`}>{gallery.title}</a></h2>
-            <p class="meta">{count(gallery.images.length)}</p>
+            <!-- The folder's line from ls -la: its permissions and owner are decoration -->
+            <p class="meta listing"><span class="perms" aria-hidden="true">drwxr-xr-x</span> <span class="size">{count(gallery.images.length)}</span> <span class="owner" aria-hidden="true">{owner}</span></p>
             {gallery.description && <p class="description">{gallery.description}</p>}
           </div>
           {previewImages(gallery).length > 0 && (
@@ -49,11 +52,14 @@ const count = (n: number) => `${n} ${n === 1 ? 'image' : 'images'}`;
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 0.75rem;
+    padding: 0 0.75rem 0.75rem;
     background: var(--mantle);
-    border: 2px solid var(--surface0);
-    border-radius: 0.25rem;
     transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  /* The folder window's title bar reaches across the padding; the cover sits right under it */
+  .card::before {
+    margin-inline: -0.75rem;
   }
 
   .card:hover,
@@ -63,9 +69,10 @@ const count = (n: number) => `${n} ${n === 1 ? 'image' : 'images'}`;
   }
 
   .cover {
-    width: 100%;
+    width: calc(100% + 1.5rem);
+    max-width: none;
+    margin-inline: -0.75rem;
     aspect-ratio: 4 / 3;
-    border-radius: 0.25rem;
     object-fit: cover;
   }
 
@@ -100,6 +107,33 @@ const count = (n: number) => `${n} ${n === 1 ? 'image' : 'images'}`;
 
   .meta {
     margin: 0.25rem 0 0;
+  }
+
+  .listing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5ch;
+  }
+
+  /* Coloured like ls: d for a folder in blue, the rest of the permissions muted */
+  .perms {
+    display: inline-block;
+    color: var(--subtext1);
+  }
+
+  .perms::first-letter {
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  .size {
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .owner {
+    color: var(--yellow);
+    font-weight: 700;
   }
 
   .description {

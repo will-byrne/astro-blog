@@ -117,10 +117,20 @@ export function getExcerpt(post: Post, maxLength = 200): string {
   return `${text.slice(0, maxLength).replace(/\s+\S*$/, '')}…`;
 }
 
+export function getWordCount(post: Post): number {
+  return plainText(post.body ?? '').split(/\s+/).filter(Boolean).length;
+}
+
+/** A word count the way ls -lh shows a size: 783, 2.2k, 17k */
+export function formatWordCount(words: number): string {
+  if (words < 1000) return String(words);
+  if (words < 9950) return `${(words / 1000).toFixed(1)}k`;
+  return `${Math.round(words / 1000)}k`;
+}
+
 // 200 words per minute
 export function getReadingTime(post: Post): number {
-  const words = plainText(post.body ?? '').split(/\s+/).filter(Boolean).length;
-  return Math.ceil(words / 200) || 1;
+  return Math.ceil(getWordCount(post) / 200) || 1;
 }
 
 // Dates are stored in UTC, so format them that way or they shift with the build machine's timezone

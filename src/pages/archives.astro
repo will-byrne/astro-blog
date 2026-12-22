@@ -1,65 +1,161 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPosts, groupByYear, postUrl } from '../lib/posts';
+import Icon from '../components/Icon.astro';
+import { formatWordCount, getPosts, getWordCount, postUrl, slugify } from '../lib/posts';
+import { PROMPT_USER } from '../lib/prompt';
 
 const posts = await getPosts();
-const shortDate = (date: Date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const owner = PROMPT_USER.split('@')[0];
+// Like ls: the day padded to two places and three-letter months, so the dates line up
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const shortDate = (date: Date) => `${String(date.getUTCDate()).padStart(2, ' ')} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 ---
 
 <BaseLayout pageTitle="Archive" ogType="article">
   <h1 class="page-title">Archive</h1>
   <p class="page-intro">All {posts.length} posts, newest first.</p>
-  {groupByYear(posts).map(([year, yearPosts]) => (
-    <section class="year">
-      <h2>{year}</h2>
-      <ul>
-        {yearPosts.map((post) => (
-          <li>
-            <time datetime={post.data.pubDate.toISOString()}>{shortDate(post.data.pubDate)}</time>
+  <!-- A long listing, like ls -la: the tags stand where the permissions would be and the word count where the
+       size would be, then the owner, the date and the post -->
+  <ul class="listing">
+    {posts.map((post) => {
+      const words = getWordCount(post);
+      return (
+        <li>
+          <span class="tags cycle">
+            {post.data.tags.length > 0 ? (
+              <>
+                <span class="sr-only">Tags:</span>
+                {post.data.tags.map((tag) => <a href={`/tags/${slugify(tag)}/`}>{tag}</a>)}
+              </>
+            ) : (
+              <span class="none"><span aria-hidden="true">-</span><span class="sr-only">No tags</span></span>
+            )}
+          </span>
+          <span class="size" title={`${words} words`}>{formatWordCount(words)}<span class="sr-only"> words,</span></span>
+          <span class="owner" aria-hidden="true">{owner}</span>
+          <time datetime={post.data.pubDate.toISOString()}>{shortDate(post.data.pubDate)}</time>
+          <span class="name">
+            <Icon name="file" />
             <a href={postUrl(post)}>{post.data.title}</a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
+          </span>
+        </li>
+      );
+    })}
+  </ul>
 </BaseLayout>
 
 <style>
-  section + section {
-    margin-top: 2rem;
-  }
-
-  h2 {
-    margin-bottom: 0.5rem;
-    color: var(--accent);
-    font-size: 1.25rem;
-  }
-
-  ul {
+  .listing {
     margin: 0;
     padding: 0;
     list-style: none;
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
   li {
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    gap: 0.75rem;
-    padding-block: 0.5rem;
-    border-top: 1px solid var(--surface0);
+    padding: 0.4rem 0.5rem;
+    border-top: 1px dashed var(--surface0);
   }
 
-  a {
+  li:hover,
+  li:focus-within {
+    background: var(--mantle);
+  }
+
+  /* The tags, standing in for drwxr-xr-x: each in the next colour of the palette */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1ch;
+  }
+
+  .tags a {
+    overflow-wrap: anywhere;
+    color: var(--accent);
     text-decoration: none;
   }
 
-  a:hover {
+  .tags a:hover {
     text-decoration: underline;
   }
 
+  .none {
+    color: var(--subtext1);
+  }
+
+  .size {
+    color: var(--green);
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .owner {
+    color: var(--yellow);
+    font-weight: 700;
+  }
+
   time {
-    color: var(--sapphire);
-    font-size: 1rem;
-    line-height: 1.9;
+    color: var(--blue);
+    white-space: pre;
+  }
+
+  .name {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75ch;
+  }
+
+  .name :global(svg) {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    margin-top: 0.2em;
+    color: var(--lavender);
+  }
+
+  .name a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .name a:hover {
+    color: var(--pink);
+    text-decoration: underline;
+  }
+
+  /* Phones: the tags on their own line, then the size, owner and date, then the post */
+  @media (max-width: 55.99rem) {
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.1rem 1.25ch;
+      padding-block: 0.6rem;
+    }
+
+    .tags,
+    .name {
+      flex-basis: 100%;
+    }
+  }
+
+  /* Wider screens: the columns of a real listing, lined up down the page. The tags column is held to a width and
+     its tags wrap, as some posts have long or many tags. */
+  @media (min-width: 56rem) {
+    .listing {
+      display: grid;
+      grid-template-columns: fit-content(26ch) max-content max-content max-content minmax(0, 1fr);
+      column-gap: 2ch;
+    }
+
+    li {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: start;
+    }
   }
 </style>

@@ -8,7 +8,7 @@ test.describe('gallery', () => {
     // The whole card is clickable, not just the title: click on the cover image
     await card.click({ position: { x: 40, y: 40 } });
     await expect(page.locator('h1')).toHaveText(title);
-    await page.getByRole('link', { name: '← All galleries' }).click();
+    await page.getByRole('link', { name: 'All galleries' }).click();
     await expect(page).toHaveURL('/gallery/');
   });
 
@@ -18,6 +18,23 @@ test.describe('gallery', () => {
     await image.click();
     await expect(page.locator('#lightbox')).toBeVisible();
     await expect(page.locator('#lightbox img')).toHaveAttribute('alt', (await image.getAttribute('alt'))!);
+  });
+
+  test('the lightbox steps through the gallery with the arrow keys and buttons', async ({ page }) => {
+    await page.goto('/gallery/ai/');
+    const images = page.locator('.grid img');
+    const alts = await images.evaluateAll((all) => all.map((img) => img.getAttribute('alt')));
+    const viewer = page.locator('#lightbox img');
+    await images.first().click();
+    await expect(page.locator('#lightbox .viewer-title')).toHaveText(new RegExp(`\\[1/${alts.length}\\]$`));
+    await page.keyboard.press('ArrowRight');
+    await expect(viewer).toHaveAttribute('alt', alts[1]!);
+    await page.getByRole('button', { name: 'Previous image' }).click();
+    await expect(viewer).toHaveAttribute('alt', alts[0]!);
+    // Stepping back from the first wraps round to the last, and stepping keeps the viewer open
+    await page.keyboard.press('ArrowLeft');
+    await expect(viewer).toHaveAttribute('alt', alts.at(-1)!);
+    await expect(page.locator('#lightbox')).toBeVisible();
   });
 
   test('a rows gallery reads left to right, then down', async ({ page }) => {

@@ -1014,11 +1014,94 @@ button {
   display: none;
 }
 
-#lightbox img {
+/* The viewer's title bar and status line take this much of the screen's height */
+#lightbox {
+  --chrome: 5.25rem;
+}
+
+.viewer {
+  display: flex;
+  flex-direction: column;
   max-width: 100%;
   max-height: 100%;
-  border-radius: 0.25rem;
+  background: var(--crust);
+  border: 1px solid var(--surface1);
+  border-radius: 0.5rem;
+  box-shadow: 0 1.25rem 2.5rem -1.25rem rgb(0 0 0 / 0.6);
+  overflow: hidden;
+}
+
+/* Outside the page's window, so the bar has no padding to reach past */
+.viewer .window-bar {
+  margin-inline: 0;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--surface0);
+}
+
+#lightbox img {
+  align-self: center;
+  max-width: 100%;
+  max-height: calc(100dvh - 2rem - var(--chrome));
   object-fit: contain;
+}
+
+/* A tmux-style status line: step back, where you are, step on, and the keys */
+.viewer-status {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--tap);
+  background: var(--mantle);
+  border-top: 1px solid var(--surface0);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  cursor: default;
+}
+
+.viewer-step {
+  padding-inline: 0.9rem;
+  background: none;
+  border: 0;
+  color: var(--subtext1);
+  cursor: pointer;
+}
+
+.viewer-step:hover {
+  background: var(--surface0);
+  color: var(--pink);
+}
+
+.viewer-position {
+  display: flex;
+  align-items: center;
+  padding-inline: 0.9rem;
+  background: var(--pink);
+  color: var(--base);
+  font-weight: 700;
+}
+
+.viewer-keys {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  padding-inline: 0.9rem;
+  color: var(--subtext1);
+  white-space: nowrap;
+}
+
+/* Only a gallery has images to step through */
+#lightbox:not([data-stepping]) :is(.viewer-step, .viewer-position) {
+  display: none;
+}
+
+/* Too narrow for the keys as well as the buttons, which say the same */
+@media (max-width: 30rem) {
+  #lightbox[data-stepping] .viewer-keys {
+    display: none;
+  }
+
+  .viewer-position {
+    margin-inline: auto;
+  }
 }
 
 /* The card shown when hovering a link to another post (see site.ts) */
@@ -1068,7 +1151,8 @@ button {
 
 /* The star maps are 4:3, so fit the width to the screen's height as well */
 #lightbox .lightbox-drawing {
-  width: min(100%, calc((100dvh - 2rem) * 4 / 3), 80rem);
+  width: min(100%, calc((100dvh - 2rem - var(--chrome)) * 4 / 3), 80rem);
+  max-width: calc(100vw - 2rem);
 }
 
 #lightbox .lightbox-drawing svg {
@@ -1077,11 +1161,13 @@ button {
   height: auto;
 }
 
-#lightbox button {
+#lightbox .lightbox-close {
   position: fixed;
   top: 0.75rem;
   right: 0.75rem;
   background: var(--surface0);
+  border: 1px solid var(--surface1);
+  border-radius: 0.25rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {

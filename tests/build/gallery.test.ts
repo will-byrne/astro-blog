@@ -28,7 +28,7 @@ describe('the /gallery/ index', () => {
 
   it.each(folders)('shows how many images $name has', ({ url, count }) => {
     const card = cards.find((c) => c.querySelector('h2 a')?.getAttribute('href') === url)!;
-    expect(card.querySelector('.meta')?.text).toBe(`${count} ${count === 1 ? 'image' : 'images'}`);
+    expect(card.querySelector('.meta .size')?.text).toBe(`${count} ${count === 1 ? 'image' : 'images'}`);
   });
 
   it('gives every card a cover image', () => {

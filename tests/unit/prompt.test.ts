@@ -8,7 +8,7 @@ describe('promptFor', () => {
     ['/posts/site-colours/', '~/posts', 'cat site-colours.md'],
     ['/about/', '~', 'cat README.md'],
     ['/404', '~', 'cat 404.md'],
-    ['/archives/', '~/archives', 'ls'],
+    ['/archives/', '~/posts', 'ls -la'],
     ['/categories/music/', '~/categories/music', 'ls'],
     ['/gallery/ai', '~/gallery/ai', 'ls'],
   ])('%s is %s$ %s', (path, cwd, command) => {

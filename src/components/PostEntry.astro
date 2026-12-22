@@ -11,7 +11,7 @@ const { post, headingLevel: Heading = 'h3' } = Astro.props;
 const { title, pubDate, category, image } = post.data;
 ---
 <li class="entry">
-  <article>
+  <article class="window" data-title={`${post.id}.md`}>
     <div class="text">
       <p class="meta"><time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time> · {category} · {getReadingTime(post)} min read</p>
       <Heading class="title"><a href={postUrl(post)}>{title}</a></Heading>
@@ -24,14 +24,14 @@ const { title, pubDate, category, image } = post.data;
 <style>
   .entry {
     position: relative;
-    padding-block: 1.25rem;
+    padding-block: 0.6rem;
   }
 
-  /* Dot on the timeline */
+  /* Dot on the timeline, level with the window's title bar */
   .entry::before {
     content: '';
     position: absolute;
-    top: 1.95rem;
+    top: calc(0.6rem + 0.85rem - 5px);
     left: calc(-1.25rem - 6px);
     width: 10px;
     height: 10px;
@@ -40,22 +40,31 @@ const { title, pubDate, category, image } = post.data;
     box-shadow: 0 0 0 4px var(--base);
   }
 
-  /* The padding is cancelled by the negative margin, so the text stays put and the box grows outwards */
+  /* Each post is a small terminal window named after its file */
   article {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
-    margin: -0.75rem;
-    padding: 0.75rem;
-    border-radius: 0.25rem;
-    transition: background-color 150ms ease;
+    padding-bottom: 1rem;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  /* The title bar spans the whole window, above the text and picture */
+  article::before {
+    grid-column: 1 / -1;
+    order: -2;
+  }
+
+  .text {
+    padding-inline: 1rem;
   }
 
   /* Hover box: the darker panel colour with a hint of the entry's timeline colour, so it suits every theme */
   article:focus-within,
   article:hover {
     background: color-mix(in srgb, var(--accent) 8%, var(--mantle));
+    border-color: var(--accent);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -99,31 +108,35 @@ const { title, pubDate, category, image } = post.data;
     line-clamp: 3;
   }
 
+  /* On phones the picture fills the window under its title bar, edge to edge */
   img {
     order: -1;
     width: 100%;
     aspect-ratio: 2 / 1;
-    border-radius: 0.25rem;
+    margin-top: -0.75rem;
     object-fit: cover;
   }
 
   @media (min-width: 40rem) {
     article {
       grid-template-columns: minmax(0, 1fr) 10rem;
-      gap: 1.5rem;
+      column-gap: 1.5rem;
       align-items: start;
     }
 
     img {
       order: 0;
+      width: calc(100% - 1rem);
+      margin-top: 0;
       aspect-ratio: 4 / 3;
+      border-radius: 0.25rem;
     }
   }
 
   @media (min-width: 64rem) {
     article {
       grid-template-columns: minmax(0, 1fr) 16rem;
-      gap: 2.5rem;
+      column-gap: 2.5rem;
     }
 
     .title {
